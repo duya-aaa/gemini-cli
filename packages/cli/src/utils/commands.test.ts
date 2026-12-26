@@ -63,6 +63,24 @@ describe('parseSlashCommand', () => {
     expect(result.canonicalPath).toEqual(['commit']);
   });
 
+  it.each([
+    CommandKind.USER_FILE,
+    CommandKind.WORKSPACE_FILE,
+    CommandKind.EXTENSION_FILE,
+  ])('preserves whitespace inside %s prompt arguments', (kind) => {
+    const command = { name: 'code:review', description: 'Review code', kind };
+    const code = 'if ready:\n    print("a  b")\n\n\treturn';
+    const result = parseSlashCommand(`  /code:review   ${code}  `, [command]);
+
+    expect(result.args).toBe(code);
+    expect(result.canonicalPath).toEqual(['code:review']);
+  });
+
+  it('still normalizes whitespace between built-in arguments', () => {
+    const result = parseSlashCommand('/mem   list  one\t  two', mockCommands);
+    expect(result.args).toBe('one two');
+  });
+
   it('should parse a subcommand', () => {
     const result = parseSlashCommand('/memory list', mockCommands);
     expect(result.commandToExecute?.name).toBe('list');
